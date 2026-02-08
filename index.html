@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hello</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background: linear-gradient(135deg, #f4b5b5 0%, #e89a9a 50%, #f0a9a9 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 50px 40px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .heart-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        h1 {
+            color: #c75a5a;
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+            font-weight: 400;
+            line-height: 1.3;
+        }
+
+        .subtext {
+            color: #7a6b6b;
+            font-size: 1.05rem;
+            margin-bottom: 35px;
+            font-style: italic;
+            line-height: 1.5;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 14px 36px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .btn-yes {
+            background: #d97878;
+            color: white;
+        }
+
+        .btn-yes:hover {
+            background: #c75a5a;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(217, 120, 120, 0.4);
+        }
+
+        .btn-maybe {
+            background: #f5e5e5;
+            color: #c75a5a;
+        }
+
+        .btn-maybe:hover {
+            background: #eedede;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(199, 90, 90, 0.2);
+        }
+
+        .response-section {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .response-message {
+            color: #c75a5a;
+            font-size: 1.15rem;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .canva-link {
+            display: block;
+            margin: 20px 0;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #d97878, #c75a5a);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-size: 1.05rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(217, 120, 120, 0.3);
+        }
+
+        .canva-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(217, 120, 120, 0.4);
+        }
+
+        .image-preview {
+            margin: 20px 0;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .image-preview img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .btn-download {
+            padding: 12px 28px;
+            font-size: 1rem;
+            border: 2px solid #d97878;
+            background: white;
+            color: #c75a5a;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .btn-download:hover {
+            background: #d97878;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Image card styles for generation */
+        #imageCard {
+            position: absolute;
+            left: -9999px;
+            width: 600px;
+            background: linear-gradient(135deg, #f4b5b5 0%, #e89a9a 50%, #f0a9a9 100%);
+            padding: 60px;
+        }
+
+        #imageCard .card {
+            background: white;
+            border-radius: 24px;
+            padding: 60px 50px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        #imageCard .heart-icon {
+            font-size: 80px;
+            margin-bottom: 25px;
+        }
+
+        #imageCard h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        #imageCard .subtext {
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+        }
+
+        #imageCard .response-text {
+            color: #c75a5a;
+            font-size: 2rem;
+            font-weight: 500;
+            margin-top: 30px;
+        }
+
+        .status-message {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            display: none;
+        }
+
+        .status-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @media (max-width: 600px) {
+            .card {
+                padding: 40px 30px;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .subtext {
+                font-size: 1rem;
+            }
+
+            button {
+                padding: 12px 28px;
+                font-size: 1rem;
+            }
+
+            .heart-icon {
+                font-size: 50px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn-download {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card" id="mainCard">
+            <div class="heart-icon">❤️</div>
+            <h1>Can I be your Valentine?</h1>
+            <p class="subtext">No pressure. Just something I wanted to ask.</p>
+            <div class="buttons" id="buttonSection">
+                <button class="btn-yes" onclick="handleResponse('yes')">Yes</button>
+                <button class="btn-maybe" onclick="handleResponse('maybe')">Maybe</button>
+            </div>
+            
+            <div class="response-section" id="responseSection">
+                <p class="response-message" id="responseMessage"></p>
+                
+                <div id="canvaLinkSection" class="hidden">
+                    <a href="https://www.canva.com/design/DAHAupIFtcs/q1Jg6W_YtsI3z1RCmTBVeQ/edit" 
+                       target="_blank" 
+                       class="canva-link">
+                       ✨ Click here to check the details! ✨
+                    </a>
+                </div>
+                
+                <div class="image-preview" id="imagePreview"></div>
+                
+                <div class="action-buttons">
+                    <button class="btn-download" onclick="downloadImage()">Download Image</button>
+                </div>
+                
+                <div class="status-message" id="statusMessage"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden card for image generation -->
+    <div id="imageCard">
+        <div class="card">
+            <div class="heart-icon">❤️</div>
+            <h1>Can I be your Valentine?</h1>
+            <p class="subtext">No pressure. Just something I wanted to ask.</p>
+            <div class="response-text" id="imageResponse"></div>
+        </div>
+    </div>
+
+    <script>
+        let generatedImageBlob = null;
+        let currentResponse = null;
+
+        const messages = {
+            yes: "You just made my day! ❤️ Thank you for saying yes. I'm really happy.\n\nThank you for letting me be your Valentine! Please click below to check the details :)",
+            maybe: "That's completely okay! I appreciate your honesty. Whatever you decide, I'm grateful you took the time to think about it. 💕"
+        };
+
+        async function handleResponse(response) {
+            currentResponse = response;
+            
+            // Hide buttons
+            document.getElementById('buttonSection').classList.add('hidden');
+            
+            // Show response message
+            const responseMessage = document.getElementById('responseMessage');
+            responseMessage.textContent = messages[response];
+            
+            // Show Canva link only for "Yes" response
+            if (response === 'yes') {
+                document.getElementById('canvaLinkSection').classList.remove('hidden');
+            }
+            
+            // Set response text for image
+            const imageResponse = document.getElementById('imageResponse');
+            imageResponse.textContent = response === 'yes' ? '✓ Yes' : '~ Maybe';
+            
+            // Generate image
+            await generateImage();
+            
+            // Show response section
+            document.getElementById('responseSection').style.display = 'block';
+        }
+
+        async function generateImage() {
+            const imageCard = document.getElementById('imageCard');
+            
+            try {
+                const canvas = await html2canvas(imageCard, {
+                    backgroundColor: null,
+                    scale: 2,
+                    logging: false,
+                    width: 600,
+                    height: 800
+                });
+                
+                // Convert canvas to blob
+                canvas.toBlob(function(blob) {
+                    generatedImageBlob = blob;
+                    
+                    // Create image URL and display
+                    const url = URL.createObjectURL(blob);
+                    const img = document.createElement('img');
+                    img.src = url;
+                    
+                    const preview = document.getElementById('imagePreview');
+                    preview.innerHTML = '';
+                    preview.appendChild(img);
+                }, 'image/png');
+                
+            } catch (error) {
+                console.error('Error generating image:', error);
+                showStatus('There was an error generating the image. Please try again.', 'error');
+            }
+        }
+
+        function downloadImage() {
+            if (!generatedImageBlob) {
+                showStatus('Image not ready yet. Please wait a moment.', 'error');
+                return;
+            }
+            
+            const url = URL.createObjectURL(generatedImageBlob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'valentine-card.png';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showStatus('Image downloaded successfully! 💕', 'success');
+        }
+
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.textContent = message;
+            statusDiv.className = `status-message ${type}`;
+            statusDiv.style.display = 'block';
+            
+            // Auto-hide after 5 seconds for success messages
+            if (type === 'success') {
+                setTimeout(() => {
+                    statusDiv.style.display = 'none';
+                }, 5000);
+            }
+        }
+    </script>
+</body>
+</html>
